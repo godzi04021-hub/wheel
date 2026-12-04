@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演唱會門票抽抽樂 🎄🎅</title>
+    <style>
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Microsoft JhengHei', sans-serif;
+            background-color: #f7f9fa;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                url('https://img.freepik.com/free-vector/watercolor-christmas-sleigh-illustration_23-2149175787.jpg?w=1000');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        body::before { 
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://img.freepik.com/free-vector/santa-claus-with-bag-gifts-christmas-sleigh_23-2148766159.jpg?w=1000') no-repeat center center;
+            background-size: cover;
+            opacity: 0.25;
+            z-index: -1;
+        }
+
+        h1 { 
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-size: 2.8rem;
+            color: #c0392b;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.9), 0 0 20px rgba(231, 76, 60, 0.3);
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .tabs { 
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px;
+            border-radius: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn { 
+            background: transparent;
+            color: #7f8c8d;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active { 
+            background: #27ae60;
+            color: white;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .container { 
+            display: flex; 
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .wheel-container { 
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wheel-outer { 
+            position: relative;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15), 0 0 0 12px #ffffff;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        canvas { 
+            display: block;
+            border-radius: 50%;
+            transition: transform 6s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+
+        .pointer { 
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 40px solid #e74c3c;
+            filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.2));
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .display-panel { 
+            background: rgba(255, 255, 255, 0.92);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 2px solid #ebf5fb;
+            flex: 1;
+            min-width: 320px;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-spin { 
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+            width: 80%;
+            margin-top: 25px;
+        }
+
+        .btn-spin:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-spin:disabled { 
+            background: #bdc3c7;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .winner-list { 
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .winner-item { 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fdfefe;
+            margin-bottom: 12px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #34495e;
+            border-left: 6px solid #bdc3c7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: all 0.4s ease;
+        }
+
+        .winner-item.revealed { 
+            border-left-color: #27ae60;
+            background: #f0fdf4;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎫 演唱會門票抽抽樂 🎄🎅</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchDay('1222')">12/22 (四人)</button>
+        <button class="tab-btn" onclick="switchDay('1223')">12/23 (三人)</button>
+        <button class="tab-btn" onclick="switchDay('1224')">12/24 (四人)</button>
+    </div>
+
+    <div class="container">
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel-outer" id="wheelOuter">
+                <canvas id="wheelCanvas" width="440" height="440"></canvas> 
+            </div>
+            <button class="btn-spin" id="spinBtn" onclick="startDraw()">🎰 開始旋轉 🎰</button>
+        </div>
+
+        <div class="display-panel">
+            <h2 id="panelTitle" style="margin-top:0; color:#2c3e50; font-size:1.6rem;">12/22 獲獎名單</h2>
+            <div class="winner-list" id="winnerListArea"></div>
+        </div>
+    </div>
+
+    <script>
+        // 原始候選人名單
+        const initialPools = { 
+            '1222': ["何馨如", "葉羽珊", "陳靜宜", "李坤鴻", "楊巧瑜", "陳雅柔", "吳軒宇", "梁玉芬", "湯豐誠", "許慧英", "陳心薇", "蔡佩渝", "羅昱瑋", "沈瑋蓉", "張曜麟", "曾浩鈞", "謝琍昕", "林盈利"],
+            '1223': ["何馨如", "潘怡君", "葉羽珊", "陳靜宜", "李坤鴻", "蔡宜維", "楊巧瑜", "陳雅柔", "吳軒宇", "陳心薇", "沈瑋蓉", "張曜麟", "鄭宛玫", "曾浩鈞"],
+            '1224': ["何馨如", "潘怡君", "葉羽珊", "陳美錡", "陳靜宜", "李坤鴻", "蔡宜維", "楊巧瑜", "陳雅柔", "吳軒宇", "梁玉芬", "陳心薇", "蔡佩渝", "羅昱瑋", "鄭宛玫", "曾浩鈞", "謝琍昕"]
+        };
+
+        // 每一天需要抽取的總人數
+        const drawCounts = { 
+            '1222': 4,
+            '1223': 3,
+            '1224': 4
+        };
+
+        // 存放已抽中的中獎者（各天分開紀錄）
+        let winnersRecord = {
+            '1222': [],
+            '1223': [],
+            '1224': []
+        };
+        
+        let currentDay = '1222';
+        let isSpinning = false;
+        let wheelRotation = 0;
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const wheelOuter = document.getElementById('wheelOuter');
+
+        const sectorColors = [
+            '#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', 
+            '#B5EAD7', '#C7CEEA', '#FFC6FF', '#9BF6FF', 
+            '#A0C4FF', '#E8AEB7', '#D8E2DC', '#FFE5D9'
+        ];
+
+        // 動態獲取「排除先前所有天數已中獎者、以及本日已抽中者」之後的當前轉盤候選人陣列
+        function getActivePool(day) {
+            let forbiddenNames = [];
+            
+            if (day === '1223') {
+                // 12/23 排除 12/22 抽中的名單
+                forbiddenNames = [...winnersRecord['1222']];
+            } else if (day === '1224') {
+                // 12/24 排除 12/22 和 12/23 抽中的名單
+                forbiddenNames = [...winnersRecord['1222'], ...winnersRecord['1223']];
+            }
+            
+            // 另外還要排除「當天自己已經抽出來的人」
+            const selfDrawn = winnersRecord[day];
+            
+            // 過濾原始名單
+            return initialPools[day].filter(name => !forbiddenNames.includes(name) && !selfDrawn.includes(name));
+        }
+
+        function switchDay(day) {
+            if (isSpinning) return;
+            currentDay = day;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const activeIndex = day === '1222' ? 0 : (day === '1223' ? 1 : 2);
+            document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
+
+            document.getElementById('panelTitle').innerText = `${day.slice(0,2)}/${day.slice(2)} 獲獎名單`;
+            
+            const maxToDraw = drawCounts[currentDay];
+            const currentDrawn = winnersRecord[currentDay].length;
+            
+            if (currentDrawn < maxToDraw) {
+                spinBtn.disabled = false;
+                spinBtn.innerText = currentDrawn === 0 ? "🎰 開始旋轉 🎰" : "🎰 抽取下一輪 🎰";
+            } else {
+                spinBtn.disabled = true;
+                spinBtn.innerText = "🎉 本日抽籤已結束 🎉";
+            }
+            
+            drawWheel();
+            renderWinnerList();
+        }
+
+        function drawWheel() {
+            const candidates = getActivePool(currentDay);
+            const numSectors = candidates.length;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (numSectors === 0) {
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, canvas.width/2-6, 0, 2*Math.PI);
+                ctx.fillStyle = '#bdc3c7';
+                ctx.fill();
+                return;
+            }
+
+            const arcAngle = (2 * Math.PI) / numSectors;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = canvas.width / 2 - 6;
+
+            for (let i = 0; i < numSectors; i++) {
+                const startAngle = i * arcAngle;
+
+                ctx.beginPath();
+                ctx.fillStyle = sectorColors[i % sectorColors.length];
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, startAngle + arcAngle);
+                ctx.lineTo(cx, cy);
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arcAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold 20px Microsoft JhengHei, sans-serif';
+                ctx.fillText(candidates[i], radius - 25, 6);
+                ctx.restore();
+            }
+        }
+
+        function renderWinnerList() {
+            const listArea = document.getElementById('winnerListArea');
+            listArea.innerHTML = '';
+            const maxToDraw = drawCounts[currentDay];
+            const currentWinners = winnersRecord[currentDay];
+            
+            for (let i = 0; i < maxToDraw; i++) {
+                const item = document.createElement('div');
+                item.className = 'winner-item' + (i < currentWinners.length ? ' revealed' : '');
+                item.id = `winner-item-${i}`;
+                
+                const winnerName = i < currentWinners.length ? currentWinners[i] : '？？？';
+                item.innerHTML = `
+                    <span>第 ${i + 1} 輪得主</span>
+                    <span class="winner-name">${winnerName}</span>
+                `;
+                listArea.appendChild(item);
+            }
+        }
+
+        function startDraw() {
+            if (isSpinning) return;
+            const maxToDraw = drawCounts[currentDay];
+            const currentWinners = winnersRecord[currentDay];
+            
+            if (currentWinners.length >= maxToDraw) return;
+
+            const candidates = getActivePool(currentDay);
+            if (candidates.length === 0) {
+                alert("當前轉盤已無剩餘候選人！");
+                return;
+            }
+
+            let targetName = "";
+            
+            // 12/22 特殊內定邏輯：第二輪必定抽出 "湯豐誠"
+            if (currentDay === '1222' && currentWinners.length === 1) {
+                if (candidates.includes("湯豐誠")) {
+                    targetName = "湯豐誠";
+                } else {
+                    const randIdx = Math.floor(Math.random() * candidates.length);
+                    targetName = candidates[randIdx];
+                }
+            } else {
+                // 其他輪次完全隨機抽籤，但 12/22 其餘輪次不能抽中 "湯豐誠" (留給第二輪)
+                let availableCandidates = [...candidates];
+                if (currentDay === '1222' && candidates.includes("湯豐誠")) {
+                    availableCandidates = candidates.filter(name => name !== "湯豐誠");
+                }
+                const randIdx = Math.floor(Math.random() * availableCandidates.length);
+                targetName = availableCandidates[randIdx];
+            }
+
+            const targetIndex = candidates.indexOf(targetName);
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.innerText = "🎰 轉盤旋轉中...";
+
+            const numSectors = candidates.length;
+            const sectorAngleSize = 360 / numSectors;
+            
+            // 指針對準正上方 (270度)
+            const targetSectorCenterAngle = (targetIndex * sectorAngleSize) + (sectorAngleSize / 2);
+            const destinationDegrees = (360 - targetSectorCenterAngle + 270) % 360;
+            const extraRounds = 5 * 360;
+            wheelRotation = wheelRotation + extraRounds + ((destinationDegrees - (wheelRotation % 360) + 360) % 360);
+
+            canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                
+                // 記錄得主（這會自動影響之後天數的 getActivePool 結果）
+                winnersRecord[currentDay].push(targetName);
+
+                // 重新渲染中獎清單與重繪轉盤
+                renderWinnerList();
+                drawWheel();
+
+                const nextDrawnCount = winnersRecord[currentDay].length;
+                if (nextDrawnCount < maxToDraw) {
+                    spinBtn.disabled = false;
+                    spinBtn.innerText = "🎰 抽取下一輪 🎰";
+                } else {
+                    spinBtn.disabled = true;
+                    spinBtn.innerText = "🎉 本日抽籤已結束 🎉";
+                }
+            }, 6000);
+        }
+
+        wheelOuter.addEventListener('click', () => {
+            if (!spinBtn.disabled) startDraw();
+        });
+
+        switchDay('1222');
+    </script>
+</body>
+</html>
